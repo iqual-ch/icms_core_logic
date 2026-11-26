@@ -2527,3 +2527,37 @@ function icms_core_logic_update_9070() {
 
   return (string) new TranslatableMarkup('Imported the missing default texts, such as the teaser link label. Existing texts are unchanged.');
 }
+
+/**
+ * Restrict the teaser page reference to the current content language.
+ *
+ * Core's 'default:node' handler ignores language, so editors could reference
+ * a page that does not exist in the language they were editing and the teaser
+ * linked across the language boundary (ICMS-594). Every instance of
+ * field_icms_content_entities still on 'default:node' switches to the
+ * 'icms_language:node' handler of this module; a handler a project replaced
+ * is kept.
+ */
+function icms_core_logic_update_108001() {
+  $storage = \Drupal::entityTypeManager()->getStorage('field_config');
+  $field_ids = $storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('field_name', 'field_icms_content_entities')
+    ->execute();
+
+  $switched = [];
+  foreach ($storage->loadMultipleOverrideFree($field_ids) as $field) {
+    if ($field->getSetting('handler') !== 'default:node') {
+      continue;
+    }
+    $field->setSetting('handler', 'icms_language:node')->save();
+    $switched[] = $field->id();
+  }
+
+  if (!$switched) {
+    return (string) new TranslatableMarkup('No teaser page reference needed the language-aware selection handler.');
+  }
+  return (string) new TranslatableMarkup('Restricted the page selection to the current content language on: @fields.', [
+    '@fields' => implode(', ', $switched),
+  ]);
+}

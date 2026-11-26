@@ -1,0 +1,6 @@
+# Schema for the 'icms_language:node' selection handler settings. The handler
+# only narrows core's node selection down to the current content language, so
+# it takes the same settings as 'default:node'.
+entity_reference_selection.icms_language:node:
+  type: entity_reference_selection.default
+  label: 'Language-aware node selection handler settings'
