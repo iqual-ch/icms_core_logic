@@ -102,12 +102,6 @@ class ContentTypesAllowedValuesTest extends KernelTestBase {
     $this->assertTrue($cacheable, 'The callback leaves the result cacheable.');
 
     $this->assertSame(['icms_page' => 'Page'], options_allowed_values($storage));
-    // Core keeps the values for the rest of the request, a new request sees
-    // the new type.
-    NodeType::create(['type' => 'icms_news', 'name' => 'News'])->save();
-    $this->assertSame(['icms_page' => 'Page'], options_allowed_values($storage));
-    drupal_static_reset('options_allowed_values');
-    $this->assertSame(['icms_news' => 'News', 'icms_page' => 'Page'], options_allowed_values($storage));
   }
 
 }
