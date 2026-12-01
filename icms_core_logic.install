@@ -2561,3 +2561,40 @@ function icms_core_logic_update_108001() {
     '@fields' => implode(', ', $switched),
   ]);
 }
+
+/**
+ * Allow audio media in the Downloads layout (ICMS-928).
+ *
+ * Does nothing when the field or the audio media type is missing.
+ */
+function icms_core_logic_update_108002() {
+  $field = \Drupal::entityTypeManager()->getStorage('field_config')
+    ->loadOverrideFree('paragraph.icms_layout_downloads.field_icms_documents');
+  $audio = \Drupal::entityTypeManager()->getStorage('media_type')->load('audio');
+  if (!$field || !$audio) {
+    return (string) new TranslatableMarkup('The Downloads layout field or the audio media type does not exist.');
+  }
+
+  $handler_settings = $field->getSetting('handler_settings');
+  // Without target bundles the field accepts every media type already.
+  if (!isset($handler_settings['target_bundles'])) {
+    return (string) new TranslatableMarkup('The Downloads layout accepts every media type, audio included.');
+  }
+  if (isset($handler_settings['target_bundles']['audio'])) {
+    return (string) new TranslatableMarkup('The Downloads layout already accepts audio media.');
+  }
+  $handler_settings['target_bundles']['audio'] = 'audio';
+  ksort($handler_settings['target_bundles']);
+  $field->setSetting('handler_settings', $handler_settings)->save();
+
+  return (string) new TranslatableMarkup('The Downloads layout now accepts audio media.');
+}
+
+/**
+ * Import the download label of audio items in the Downloads layout.
+ */
+function icms_core_logic_update_108003() {
+  icms_core_logic_import_default_texts();
+
+  return (string) new TranslatableMarkup('Imported the missing default texts, such as the download label of audio items. Existing texts are unchanged.');
+}
