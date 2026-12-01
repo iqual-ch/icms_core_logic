@@ -271,3 +271,10 @@ nav_aria_label:
     de: 'Ankernavigation'
     fr: 'Navigation par ancres'
     it: 'Navigazione ad ancore'
+download_aria_label:
+  context: downloads
+  default:
+    en: 'Download'
+    de: 'Herunterladen'
+    fr: 'Télécharger'
+    it: 'Scarica'
