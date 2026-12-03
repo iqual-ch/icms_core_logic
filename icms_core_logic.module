@@ -6,15 +6,18 @@
  */
 
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
+use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Url;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
+use Drupal\workflows\WorkflowInterface;
 
 /**
  * Allowed values callback listing every content type by machine name.
@@ -312,4 +315,112 @@ function icms_core_logic_page_attachments(array &$attachments): void {
     return;
   }
   $attachments['#attached']['library'][] = 'icms_core_logic/frame_bust';
+}
+
+/**
+ * The state scheduled publishing and unpublishing move content to by default.
+ *
+ * @return string[]
+ *   Moderation state IDs, keyed by the field of the scheduler content
+ *   moderation integration module that holds them.
+ */
+function icms_core_logic_scheduler_default_states(): array {
+  return [
+    'publish_state' => 'published',
+    'unpublish_state' => 'archived',
+  ];
+}
+
+/**
+ * The scheduled state of an entity, NULL when none is chosen.
+ *
+ * The widget of scheduler_content_moderation_integration stores '_none' for
+ * its "- None -" option.
+ */
+function icms_core_logic_scheduler_state(ContentEntityInterface $entity, string $field_name): ?string {
+  $value = $entity->get($field_name)->value;
+  return in_array($value, [NULL, '', '_none'], TRUE) ? NULL : $value;
+}
+
+/**
+ * Implements hook_entity_prepare_form().
+ *
+ * Preselects the default scheduling states of moderated content: without a
+ * state, scheduler_content_moderation_integration cannot process the date.
+ * It validates the state when the form is saved with a date.
+ */
+function icms_core_logic_entity_prepare_form(EntityInterface $entity, string $operation, FormStateInterface $form_state): void {
+  $workflow = _icms_core_logic_scheduler_workflow($entity);
+  if (!$workflow instanceof WorkflowInterface || !$entity instanceof ContentEntityInterface) {
+    return;
+  }
+  foreach (icms_core_logic_scheduler_default_states() as $field_name => $state) {
+    if (!icms_core_logic_scheduler_state($entity, $field_name) && $workflow->getTypePlugin()->hasState($state)) {
+      $entity->set($field_name, $state);
+    }
+  }
+}
+
+/**
+ * Implements hook_scheduler_publishing_allowed().
+ */
+function icms_core_logic_scheduler_publishing_allowed(EntityInterface $entity): ?bool {
+  return _icms_core_logic_scheduler_transition_allowed($entity, 'publish_state');
+}
+
+/**
+ * Implements hook_scheduler_unpublishing_allowed().
+ */
+function icms_core_logic_scheduler_unpublishing_allowed(EntityInterface $entity): ?bool {
+  return _icms_core_logic_scheduler_transition_allowed($entity, 'unpublish_state');
+}
+
+/**
+ * Whether the scheduled state of moderated content can be reached.
+ *
+ * The scheduler_content_moderation_integration module fails content without a
+ * state or with one the current state has no transition to. Scheduler then
+ * saves the content to restore the date, and content moderation's
+ * ModerationHandler::onPresave() makes that save a new revision, on every
+ * cron run. Skipping keeps the content and its date as they are; a warning
+ * names the content, so editors can fix it. Scheduler also calls this when
+ * the entity is saved, where FALSE only drops its "is scheduled" message.
+ *
+ * @return bool|null
+ *   FALSE to skip the entity, NULL to leave the decision to others.
+ */
+function _icms_core_logic_scheduler_transition_allowed(EntityInterface $entity, string $field_name): ?bool {
+  $workflow = _icms_core_logic_scheduler_workflow($entity);
+  if (!$workflow instanceof WorkflowInterface || !$entity instanceof ContentEntityInterface) {
+    return NULL;
+  }
+  $to = icms_core_logic_scheduler_state($entity, $field_name);
+  $from = $entity->get('moderation_state')->value;
+  if ($to && $from && $workflow->getTypePlugin()->hasTransitionFromStateToState($from, $to)) {
+    return NULL;
+  }
+  // Scheduler also asks when the entity is saved; warn only when cron skips.
+  $date_field = $field_name === 'publish_state' ? 'publish_on' : 'unpublish_on';
+  $date = $entity->get($date_field)->value;
+  if ($date && $date <= \Drupal::time()->getRequestTime()) {
+    \Drupal::logger('icms_core_logic')->warning('Scheduler skipped %title: the @state_field %to of its @date_field date cannot be reached from %from.', [
+      '%title' => $entity->label(),
+      '@date_field' => $date_field,
+      '@state_field' => $field_name,
+      '%from' => $from ?? '-',
+      '%to' => $to ?? '- None -',
+      'link' => !$entity->isNew() && $entity->hasLinkTemplate('edit-form') ? $entity->toLink(t('Edit'), 'edit-form')->toString() : '',
+    ]);
+  }
+  return FALSE;
+}
+
+/**
+ * The workflow of moderated content with scheduling states.
+ */
+function _icms_core_logic_scheduler_workflow(EntityInterface $entity): ?WorkflowInterface {
+  if (!$entity instanceof ContentEntityInterface || !$entity->hasField('publish_state') || !$entity->hasField('unpublish_state') || !\Drupal::hasService('content_moderation.moderation_information')) {
+    return NULL;
+  }
+  return \Drupal::service('content_moderation.moderation_information')->getWorkflowForEntity($entity);
 }

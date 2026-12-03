@@ -2930,3 +2930,24 @@ function icms_core_logic_update_108014() {
     '@ids' => implode(', ', $changed),
   ]);
 }
+
+/**
+ * Install scheduler_content_moderation_integration (ICMS-786).
+ *
+ * Content moderation overrides the status Scheduler sets, so scheduled
+ * publishing and unpublishing of moderated content consumed the date and left
+ * the content in its state. The module performs the transition through the
+ * workflow instead, to the state stored next to the date; its install adds the
+ * state selectors to the form displays of bundles with scheduling enabled.
+ *
+ * @see icms_core_logic_post_update_scheduler_default_states()
+ */
+function icms_core_logic_update_108015() {
+  if (\Drupal::moduleHandler()->moduleExists('scheduler_content_moderation_integration')) {
+    return (string) new TranslatableMarkup('The scheduler_content_moderation_integration module was already installed.');
+  }
+  if (\Drupal::service('icms_core_logic.update_config_installer')->installModules(['scheduler_content_moderation_integration'])) {
+    return (string) new TranslatableMarkup('Installed scheduler_content_moderation_integration with its config from the export.');
+  }
+  return (string) new TranslatableMarkup('Installed scheduler_content_moderation_integration.');
+}
