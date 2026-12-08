@@ -278,3 +278,38 @@ download_aria_label:
     de: 'Herunterladen'
     fr: 'Télécharger'
     it: 'Scarica'
+title:
+  context: error
+  default:
+    en: 'Whooops!'
+    de: 'Hoppla!'
+    fr: 'Oups !'
+    it: 'Ops!'
+message_404:
+  context: error
+  default:
+    en: 'We can''t find the page you are looking for.'
+    de: 'Die gewünschte Seite existiert nicht oder wurde verschoben.'
+    fr: 'La page que vous recherchez est introuvable.'
+    it: 'Non riusciamo a trovare la pagina che stai cercando.'
+message_500:
+  context: error
+  default:
+    en: 'An error occurred on the server. Please try again later.'
+    de: 'Auf dem Server ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.'
+    fr: 'Une erreur s''est produite sur le serveur. Veuillez réessayer plus tard.'
+    it: 'Si è verificato un errore sul server. Riprova più tardi.'
+message_unknown:
+  context: error
+  default:
+    en: 'An unknown error occurred.'
+    de: 'Ein unbekannter Fehler ist aufgetreten.'
+    fr: 'Une erreur inconnue s''est produite.'
+    it: 'Si è verificato un errore sconosciuto.'
+back_to_home:
+  context: error
+  default:
+    en: 'Go back to home'
+    de: 'Zur Startseite'
+    fr: 'Retour à l''accueil'
+    it: 'Torna alla home page'

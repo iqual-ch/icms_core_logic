@@ -2598,3 +2598,12 @@ function icms_core_logic_update_108003() {
 
   return (string) new TranslatableMarkup('Imported the missing default texts, such as the download label of audio items. Existing texts are unchanged.');
 }
+
+/**
+ * Import the error page texts (ICMS-1046).
+ */
+function icms_core_logic_update_108004() {
+  icms_core_logic_import_default_texts();
+
+  return (string) new TranslatableMarkup('Imported the missing default texts, such as the error page texts. Existing texts are unchanged.');
+}
