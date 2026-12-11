@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\icms_core_logic\MetatagSchemaDefaults;
 use Drupal\language\Entity\ContentLanguageSettings;
 use Drupal\language\ConfigurableLanguageManagerInterface;
 use Drupal\field\Entity\FieldConfig;
@@ -2910,4 +2911,22 @@ function _icms_core_logic_add_missing_metatag_defaults(array $tags_by_defaults):
     }
   }
   return $added;
+}
+
+/**
+ * Fix the JSON-LD author and language in the shipped metatag defaults.
+ *
+ * The shipped defaults put the author's /user/N URL into the schema.org author
+ * and the language name ("Deutsch") into inLanguage. Only values identical to
+ * the old shipped ones are replaced; customised values are kept.
+ */
+function icms_core_logic_update_108014() {
+  $changed = MetatagSchemaDefaults::migrate(\Drupal::configFactory());
+
+  if (!$changed) {
+    return (string) new TranslatableMarkup('No metatag defaults carried the old JSON-LD author or language values.');
+  }
+  return (string) new TranslatableMarkup('Fixed the JSON-LD author and language in the metatag defaults: @ids.', [
+    '@ids' => implode(', ', $changed),
+  ]);
 }
