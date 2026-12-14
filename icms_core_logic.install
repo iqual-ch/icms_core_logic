@@ -2802,3 +2802,112 @@ function icms_core_logic_update_108012() {
 
   return (string) new TranslatableMarkup('Imported the missing default texts, adding the search page title. Existing texts are unchanged.');
 }
+
+/**
+ * Add the Open Graph metatag defaults with the default image (ICMS-748).
+ *
+ * Pages had no og:* tags, so shared links showed no title and no image. The
+ * global, content and front page defaults get the tags below. og:image is set
+ * once, in the global defaults, and the other defaults inherit it: the image
+ * of the page, else /og-image.png, which the frontend layer serves. The token
+ * uses the OR expression `[token|"literal"]`, not a comma-separated list,
+ * which would emit two og:image tags.
+ *
+ * Only tags a default does not set yet are added, so values a project chose
+ * stay. A tag the global defaults already set is not added to the content and
+ * front page defaults either, which inherit it. A missing defaults entity is
+ * skipped. The image size is not added when a default already sets another
+ * og:image. Does nothing without the metatag_open_graph module.
+ */
+function icms_core_logic_update_108013() {
+  if (!\Drupal::moduleHandler()->moduleExists('metatag_open_graph')) {
+    return (string) new TranslatableMarkup('The metatag_open_graph module is not installed: no Open Graph defaults added.');
+  }
+
+  $image = '[node:field_icms_image:entity:field_media_image:icms_og_image|"/og-image.png"]';
+  $tags = [
+    'global' => [
+      'og_image' => $image,
+      'og_image_height' => '630',
+      'og_image_width' => '1200',
+      'og_site_name' => '[site:name]',
+      'og_title' => '[current-page:title]',
+      'og_type' => 'website',
+      'og_url' => '[current-page:url]',
+    ],
+    'node' => [
+      'og_description' => '[node:body]',
+      'og_site_name' => '[site:name]',
+      'og_title' => '[node:title]',
+      'og_type' => 'website',
+      'og_url' => '[node:url]',
+    ],
+    'front' => [
+      'og_description' => '[node:body]',
+      'og_site_name' => '[site:name]',
+      'og_title' => '[site:name]',
+      'og_type' => 'website',
+      'og_url' => '[site:url]',
+    ],
+  ];
+
+  // A tag the project set in the global defaults applies to content and to
+  // the front page by inheritance: adding it there would override that choice.
+  $global = \Drupal::entityTypeManager()->getStorage('metatag_defaults')->loadOverrideFree('global');
+  $inherited = $global ? ($global->get('tags') ?? []) : [];
+  $tags['node'] = array_diff_key($tags['node'], $inherited);
+  $tags['front'] = array_diff_key($tags['front'], $inherited);
+
+  // The fixed image size only fits the image this hook sets. Skip it when a
+  // project chose another og:image in one of the defaults.
+  foreach (['global', 'node', 'front'] as $id) {
+    $defaults = $id === 'global' ? $global : \Drupal::entityTypeManager()->getStorage('metatag_defaults')->loadOverrideFree($id);
+    $own_image = $defaults ? ($defaults->get('tags')['og_image'] ?? NULL) : NULL;
+    if ($own_image !== NULL && $own_image !== $image) {
+      unset($tags['global']['og_image_height'], $tags['global']['og_image_width']);
+      break;
+    }
+  }
+
+  $added = _icms_core_logic_add_missing_metatag_defaults($tags);
+
+  if (!$added) {
+    return (string) new TranslatableMarkup('The metatag defaults already set every Open Graph tag.');
+  }
+  return (string) new TranslatableMarkup('Added the Open Graph tags to the metatag defaults: @added.', ['@added' => implode(', ', $added)]);
+}
+
+/**
+ * Sets metatag tags on metatag defaults where they are not set yet.
+ *
+ * Never overwrites a tag that exists, even an empty one, and skips a defaults
+ * entity that does not exist.
+ *
+ * @param array<string, array<string, string>> $tags_by_defaults
+ *   The tag values by tag id, by metatag defaults id.
+ *
+ * @return string[]
+ *   The tags added, as `defaults:tag`.
+ */
+function _icms_core_logic_add_missing_metatag_defaults(array $tags_by_defaults): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('metatag_defaults');
+  $added = [];
+  foreach ($tags_by_defaults as $id => $tags) {
+    $defaults = $storage->loadOverrideFree($id);
+    if (!$defaults) {
+      continue;
+    }
+    $current = $defaults->get('tags') ?? [];
+    $missing = array_diff_key($tags, $current);
+    if (!$missing) {
+      continue;
+    }
+    $new = $current + $missing;
+    ksort($new);
+    $defaults->set('tags', $new)->save();
+    foreach (array_keys($missing) as $tag) {
+      $added[] = "$id:$tag";
+    }
+  }
+  return $added;
+}
