@@ -2598,3 +2598,128 @@ function icms_core_logic_update_108003() {
 
   return (string) new TranslatableMarkup('Imported the missing default texts, such as the download label of audio items. Existing texts are unchanged.');
 }
+
+/**
+ * Implements hook_update_dependencies().
+ */
+function icms_core_logic_update_dependencies() {
+  // The blökkli comment text format must exist before 108004 grants its use.
+  // GraphQL 5 makes the server's query limits integers; until
+  // graphql_update_50001 converts them, saving a role (108004) or other
+  // config fails on the server entity of a site coming from GraphQL 4.
+  $dependencies['icms_core_logic'][108004] = [
+    'paragraphs_blokkli_comment' => 10004,
+    'graphql' => 50001,
+  ];
+  $dependencies['icms_core_logic'][108005] = [
+    'graphql' => 50001,
+  ];
+  return $dependencies;
+}
+
+/**
+ * Keep the blökkli features of editors after the blökkli 2.0 update (ICMS-821).
+ *
+ * The paragraphs_blokkli 2.0 module has its own permissions for features that the core
+ * comment and edit state permissions covered before. Roles that could edit
+ * an edit state get "view any blokkli entity label" (switch page, import
+ * from an existing page); roles that could post or read comments in the
+ * editor get the matching blökkli comment permissions.
+ */
+function icms_core_logic_update_108004() {
+  $format_exists = (bool) \Drupal::entityTypeManager()->getStorage('filter_format')->load('blokkli_comment');
+  $comments_enabled = \Drupal::moduleHandler()->moduleExists('paragraphs_blokkli_comment');
+
+  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $granted = [];
+  foreach ($storage->loadMultipleOverrideFree() as $role) {
+    if ($role->isAdmin()) {
+      continue;
+    }
+    $permissions = [];
+    if ($role->hasPermission('edit paragraphs blokkli edit state')) {
+      $permissions[] = 'view any blokkli entity label';
+      if ($comments_enabled && $role->hasPermission('post comments')) {
+        $permissions[] = 'post blokkli comments';
+        if ($format_exists) {
+          $permissions[] = 'use text format blokkli_comment';
+        }
+      }
+    }
+    if ($comments_enabled && $role->hasPermission('view paragraphs blokkli edit state') && $role->hasPermission('access comments')) {
+      $permissions[] = 'view blokkli comments';
+    }
+    $permissions = array_filter($permissions, fn ($permission) => !$role->hasPermission($permission));
+    if (!$permissions) {
+      continue;
+    }
+    foreach ($permissions as $permission) {
+      $role->grantPermission($permission);
+    }
+    $role->save();
+    $granted[] = $role->id() . ' (' . implode(', ', $permissions) . ')';
+  }
+
+  if (!$granted) {
+    return (string) new TranslatableMarkup('No role needed the blökkli 2.0 permissions.');
+  }
+  return (string) new TranslatableMarkup('Granted the blökkli 2.0 permissions: @roles.', [
+    '@roles' => implode('; ', $granted),
+  ]);
+}
+
+/**
+ * Update the descriptions of the paragraph types (ICMS-821).
+ *
+ * The blökkli 2 editor shows the description when an editor hovers a block
+ * in the add list. The texts say what a block is for and when to use it;
+ * types without a description get one. A description or translation a
+ * project changed is kept: only the shipped text or an empty one is replaced.
+ * Bundle types are updated when the bundle is installed.
+ */
+function icms_core_logic_update_108005() {
+  $file = dirname(__FILE__) . '/updates/108005-paragraph-type-descriptions.yml';
+  $descriptions = Yaml::parseFile($file);
+
+  $config_factory = \Drupal::configFactory();
+  $language_manager = \Drupal::languageManager();
+  $langcodes = $language_manager instanceof ConfigurableLanguageManagerInterface
+    ? array_keys($language_manager->getLanguages())
+    : [];
+  $base_langcode = $language_manager->getDefaultLanguage()->getId();
+
+  $updated = [];
+  foreach ($descriptions as $bundle => $texts) {
+    $name = 'paragraphs.paragraphs_type.' . $bundle;
+    $config = $config_factory->getEditable($name);
+    if ($config->isNew()) {
+      continue;
+    }
+    $replaceable = fn (mixed $current, string $langcode): bool => in_array((string) $current, ['', (string) ($texts['old'][$langcode] ?? '')], TRUE);
+
+    // The base config holds the text of its own language, usually English.
+    $config_langcode = $config->get('langcode') ?: $base_langcode;
+    if (isset($texts['new'][$config_langcode]) && $replaceable($config->get('description'), $config_langcode)) {
+      $config->set('description', $texts['new'][$config_langcode])->save();
+      $updated[] = $bundle;
+    }
+    foreach ($langcodes as $langcode) {
+      if ($langcode === $config_langcode || !isset($texts['new'][$langcode])) {
+        continue;
+      }
+      $override = $language_manager->getLanguageConfigOverride($langcode, $name);
+      if ($replaceable($override->get('description'), $langcode)) {
+        $override->set('description', $texts['new'][$langcode])->save();
+        $updated[] = "$bundle ($langcode)";
+      }
+    }
+  }
+
+  if (!$updated) {
+    return (string) new TranslatableMarkup('No paragraph type description needed an update.');
+  }
+  \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
+  return (string) new TranslatableMarkup('Updated the paragraph type descriptions: @types.', [
+    '@types' => implode(', ', $updated),
+  ]);
+}
