@@ -2723,3 +2723,36 @@ function icms_core_logic_update_108005() {
     '@types' => implode(', ', $updated),
   ]);
 }
+
+/**
+ * Let the editor roles choose reusable sections in the node form (ICMS-866).
+ *
+ * The library item field opens an Entity Browser, whose page needs a
+ * permission of its own; only administrators had it.
+ */
+function icms_core_logic_update_108008() {
+  $permission = 'access paragraphs_library_items entity browser pages';
+  // The permission only exists while the browser does and has its own page;
+  // a role with a permission that does not exist cannot be saved.
+  if (!isset(\Drupal::service('user.permissions')->getPermissions()[$permission])) {
+    return (string) new TranslatableMarkup('The Entity Browser of the paragraph library does not exist, no role was changed.');
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('user_role');
+  $granted = [];
+  foreach ($storage->loadMultipleOverrideFree(['content_editor', 'administrator_client']) as $role) {
+    // Admin roles have every permission.
+    if ($role->hasPermission($permission)) {
+      continue;
+    }
+    $role->grantPermission($permission)->save();
+    $granted[] = $role->id();
+  }
+
+  if (!$granted) {
+    return (string) new TranslatableMarkup('No editor role needed access to the Entity Browser of the paragraph library.');
+  }
+  return (string) new TranslatableMarkup('Granted access to the Entity Browser of the paragraph library: @roles.', [
+    '@roles' => implode(', ', $granted),
+  ]);
+}

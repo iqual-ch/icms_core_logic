@@ -6,6 +6,7 @@ namespace Drupal\Tests\icms_core_logic\ExistingSite;
 
 use Drupal\Component\Utility\UrlHelper;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
 
 /**
@@ -35,6 +36,22 @@ class FrameBustTest extends ExistingSiteBase {
    * The Entity Browser modal of the node form stays in its iframe (ICMS-866).
    */
   public function testEntityBrowserModalStaysFramed(): void {
+    $this->drupalGet('/entity-browser/modal/paragraphs_library_items');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->elementExists('css', 'form.entity-browser-form');
+    $this->assertNotContains('icms_core_logic/frame_bust', $this->getPageLibraries());
+  }
+
+  /**
+   * The shipped editor roles can open the library in the node form.
+   */
+  #[TestWith(['content_editor'])]
+  #[TestWith(['administrator_client'])]
+  public function testEditorRolesCanOpenTheLibrary(string $role): void {
+    $user = $this->createUser();
+    $user->addRole($role)->save();
+    $this->drupalLogin($user);
+
     $this->drupalGet('/entity-browser/modal/paragraphs_library_items');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->elementExists('css', 'form.entity-browser-form');
