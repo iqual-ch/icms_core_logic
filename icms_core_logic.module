@@ -10,6 +10,7 @@ use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Url;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
@@ -292,13 +293,19 @@ function icms_core_logic_preprocess_top_bar_page_actions(array &$variables): voi
  * it (see js/frame-bust.js). Pages framed on purpose stay out of it: blökkli's
  * iframe pages, framed by the frontend, and the Entity Browser displays,
  * framed by the form that opens them (routes "entity_browser.<browser ID>").
+ * An error page counts as the page that was requested.
  */
 function icms_core_logic_page_attachments(array &$attachments): void {
   $request = \Drupal::request();
   if (!\Drupal::service('icms_core_logic.backend_domain')->isBackendRequest($request)) {
     return;
   }
-  $route_name = (string) \Drupal::routeMatch()->getRouteName();
+  // Drupal renders error pages in a subrequest with a route of their own, which
+  // all pages share in the dynamic page cache.
+  $route_name = (string) \Drupal::requestStack()->getMainRequest()?->attributes->get(RouteObjectInterface::ROUTE_NAME);
+  if ($route_name !== \Drupal::routeMatch()->getRouteName()) {
+    $attachments['#cache']['contexts'][] = 'url.path';
+  }
   if ($request->query->get('paragraphsBlokkli')
     || str_starts_with($route_name, 'paragraphs_blokkli.')
     || str_starts_with($route_name, 'entity_browser.')) {

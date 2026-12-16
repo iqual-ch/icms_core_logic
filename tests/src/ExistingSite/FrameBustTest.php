@@ -53,6 +53,24 @@ class FrameBustTest extends ExistingSiteBase {
   }
 
   /**
+   * Access denied pages are treated like the page that was requested.
+   */
+  public function testAccessDeniedPages(): void {
+    $this->drupalLogin($this->createUser(['access administration pages']));
+
+    // The error pages share a route, so request both kinds before and after.
+    foreach (['/admin/people', '/entity-browser/modal/paragraphs_library_items', '/admin/people'] as $path) {
+      $this->drupalGet($path);
+      $this->assertSession()->statusCodeEquals(403);
+      $this->assertSame(
+        $path === '/admin/people',
+        in_array('icms_core_logic/frame_bust', $this->getPageLibraries(), TRUE),
+        $path
+      );
+    }
+  }
+
+  /**
    * The libraries of the current page, independent of asset aggregation.
    *
    * @return string[]
