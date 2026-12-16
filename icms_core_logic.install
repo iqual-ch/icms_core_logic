@@ -2723,3 +2723,29 @@ function icms_core_logic_update_108005() {
     '@types' => implode(', ', $updated),
   ]);
 }
+
+/**
+ * Align the translation settings of the anchor navigation (ICMS-1056).
+ *
+ * Update 9051 shipped the paragraph type with untranslatable_fields_hide off,
+ * unlike every other ICMS layout. Once a project enables its translation, core
+ * then refuses to save a draft in which an untranslatable field changed.
+ * Whether the paragraph type is translatable is left as it is.
+ */
+function icms_core_logic_update_108007() {
+  $config = \Drupal::configFactory()->getEditable('language.content_settings.paragraph.icms_layout_anchor_navigation');
+  // A project may have removed the settings, or content_translation with them.
+  if ($config->isNew() || $config->get('third_party_settings.content_translation') === NULL) {
+    return (string) new TranslatableMarkup('The anchor navigation has no content translation settings to change.');
+  }
+
+  $key = 'third_party_settings.content_translation.bundle_settings.untranslatable_fields_hide';
+  if ((string) $config->get($key) === '1') {
+    return (string) new TranslatableMarkup('The anchor navigation already limits untranslatable fields to the default translation.');
+  }
+  $config->set($key, '1')->save();
+  // The entity bundle info caches the setting.
+  \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
+
+  return (string) new TranslatableMarkup('The anchor navigation now limits untranslatable fields to the default translation.');
+}
