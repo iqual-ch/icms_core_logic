@@ -1,0 +1,303 @@
+# Paragraph type descriptions for icms_core_logic_update_108005().
+# old: the texts shipped before, replaced only when unchanged (or empty).
+# new: the texts to set, per language.
+blokkli_fragment:
+  old:
+    en: A content fragment managed by blökkli.
+  new:
+    en: Inserts a predefined element provided by the website design, such as a separator line. Used for special sections that come with the theme; not suitable for free-form content.
+    de: Fügt ein vordefiniertes Element aus dem Website-Design ein, etwa eine Trennlinie. Für spezielle Abschnitte, die das Theme bereitstellt; nicht für frei gestaltete Inhalte geeignet.
+from_library:
+  old: {}
+  new:
+    en: Embeds a reusable paragraph from the paragraphs library so the same content block can be shared across multiple pages and maintained in one place.
+    de: Bindet einen wiederverwendbaren Absatz aus der Bibliothek ein. So lässt sich derselbe Inhaltsblock auf mehreren Seiten verwenden und an einer Stelle pflegen.
+icms_2_col_text_element:
+  old: {}
+  new:
+    en: A single question-and-answer entry used inside the Questions layout. The title holds the key user question, the text holds a concise, benefit-oriented answer.
+    de: Ein einzelner Frage-Antwort-Eintrag im Layout «Fragen». Der Titel enthält die zentrale Nutzerfrage, der Text eine knappe, nutzenorientierte Antwort.
+icms_button_element:
+  old: {}
+  new:
+    en: A single call-to-action button used inside layouts. Links to an internal page or external URL; the label should be a short, action-oriented phrase (e.g. "Get a quote").
+    de: Ein einzelner Call-to-Action-Button innerhalb eines Layouts. Verlinkt auf eine interne Seite oder eine externe URL; die Beschriftung sollte kurz und handlungsorientiert sein (z. B. «Offerte anfordern»).
+icms_card_element:
+  old: {}
+  new:
+    en: A single card used inside the Cards layout, combining an optional icon or image with a short title and concise teaser text.
+    de: Eine einzelne Karte im Layout «Cards», bestehend aus einem optionalen Icon oder Bild, einem kurzen Titel und einem knappen Teasertext.
+icms_collapsible_element:
+  old: {}
+  new:
+    en: A single expandable section used inside the Collapsible layout. The title is the always-visible header; the nested layouts are revealed when the section is expanded.
+    de: Ein einzelner aufklappbarer Abschnitt im Layout «Collapsible». Der Titel ist immer sichtbar; die darin enthaltenen Layouts werden beim Aufklappen angezeigt.
+icms_event_occurrence:
+  old:
+    en: The <em>Event Occurrence</em> represents a specific instance of an event, capturing the exact date, time, location, and other details unique to that particular occurrence.
+  new:
+    en: A single date of an event, with start and end time, address, and map coordinates. Add one entry per date in the event's edit form; recurring events or events at several venues get several entries.
+    de: Ein einzelner Termin einer Veranstaltung mit Beginn und Ende, Adresse und Geokoordinaten. Im Bearbeitungsformular der Veranstaltung einen Eintrag pro Termin erfassen; wiederkehrende Veranstaltungen oder solche an mehreren Orten erhalten mehrere Einträge.
+icms_faq_element:
+  old: {}
+  new:
+    en: A single question-and-answer pair used inside the FAQ layout. The question should match real user phrasing; the answer should be short, direct, and helpful.
+    de: Ein einzelnes Frage-Antwort-Paar im FAQ-Layout. Die Frage sollte so formuliert sein, wie Nutzende sie tatsächlich stellen; die Antwort kurz, direkt und hilfreich.
+icms_icon_text_element:
+  old: {}
+  new:
+    en: 'A single selling point used inside the USP layout: an icon, a short punchy title, and one or two sentences of plain text explaining the benefit.'
+    de: 'Ein einzelner Vorteil im USP-Layout: ein Icon, ein kurzer, prägnanter Titel und ein bis zwei Sätze Text, die den Nutzen erklären.'
+icms_layout_2_col_text_elements:
+  old:
+    en: Live-changing moment questions are key user questions that address the needs and challenges of customers. Unlike FAQs, they focus on fundamental topics that directly address pains and gains.
+    de: Live-Changing-Moment-Fragen sind zentrale Nutzerfragen, die sich auf die Bedürfnisse und Herausforderungen der Kund*innen beziehen. Im Gegensatz zu FAQs behandeln sie grundlegende Themen, die pains und gains direkt ansprechen.
+  new:
+    en: Presents key user questions ("life-changing moments") in a two-column text layout. Unlike an FAQ it addresses fundamental needs, pains, and gains of the target audience — use for strategic questions, not support trivia.
+    de: Stellt zentrale Nutzerfragen («Life-Changing Moments») in einem zweispaltigen Textlayout dar. Anders als ein FAQ behandelt es grundlegende Bedürfnisse, Pains und Gains der Zielgruppe – für strategische Fragen, nicht für Support-Details.
+icms_layout_anchor:
+  old: {}
+  new:
+    en: 'An invisible jump mark at the start of a section. Its label appears as a link in the anchor navigation, and the part of the URL after the # is generated from the label unless set explicitly. Place it directly above the section it should lead to.'
+    de: 'Eine unsichtbare Sprungmarke am Anfang eines Abschnitts. Die Bezeichnung erscheint als Link in der Ankernavigation; der Teil der URL nach dem # wird aus der Bezeichnung erzeugt, sofern er nicht explizit gesetzt ist. Direkt über dem Abschnitt platzieren, zu dem gesprungen werden soll.'
+icms_layout_anchor_navigation:
+  old: {}
+  new:
+    en: A sticky bar of in-page links that lets visitors jump to the sections of a long page. It automatically lists all anchors on the page in their order and highlights the section currently in view. Place it near the top of the page and add an anchor above each section that should appear.
+    de: Eine fixierte Leiste mit seiteninternen Links, über die Besuchende direkt zu den Abschnitten einer langen Seite springen. Sie listet automatisch alle Anker der Seite in ihrer Reihenfolge auf und hebt den aktuell sichtbaren Abschnitt hervor. Weit oben auf der Seite platzieren und über jedem gewünschten Abschnitt einen Anker einfügen.
+icms_layout_call_to_action:
+  old:
+    en: A call-to-action layout motivates visitors with clear prompts like purchasing, filling out a form, or subscribing to a newsletter. Design, placement, and empathetic messaging increase conversion rates and effectively guide the next step.
+    de: Ein Call-to-Action-Layout motiviert Besuchende durch klare Handlungsaufforderungen wie Kauf, Formularausfüllung oder Newsletter-Abonnement. Design, Platzierung und empathische Ansprache steigern die Konversionsrate und führen effektiv zum nächsten Schritt.
+  new:
+    en: A prominent conversion section that motivates visitors to take the next step (contact, purchase, signup). Combines a strong title, short persuasive text, and one or more buttons, optionally with an image. Use sparingly — typically once per page, after value has been established.
+    de: Ein prominenter Conversion-Abschnitt, der Besuchende zum nächsten Schritt motiviert (Kontakt, Kauf, Anmeldung). Kombiniert einen starken Titel, einen kurzen überzeugenden Text und einen oder mehrere Buttons, optional mit Bild. Sparsam einsetzen – meist einmal pro Seite, nachdem der Nutzen aufgezeigt wurde.
+icms_layout_cards:
+  old:
+    en: The card layout presents content in clearly separated, visually appealing cards, combining title, image, and text concisely. It ensures clarity and an intuitive, easy-to-scan experience.
+    de: Ein Card-Layout stellt Inhalte in klar abgegrenzten, visuell ansprechenden Karten dar und bündelt Titel, Bild und Kurztext kompakt. Es sorgt für Übersicht und eine intuitive, leicht scannbare Darstellung.
+  new:
+    en: Displays a set of cards in a grid, each combining an icon or image, title, and short text. Ideal for presenting services, features, or topic overviews in an easy-to-scan format. Works best with 3-6 card elements.
+    de: Zeigt mehrere Karten in einem Raster, jede mit Icon oder Bild, Titel und Kurztext. Ideal für Dienstleistungen, Funktionen oder Themenübersichten in leicht erfassbarer Form. Am besten mit 3–6 Karten.
+icms_layout_collapsible:
+  old: {}
+  new:
+    en: Groups content into expandable/collapsible sections to keep long pages compact. Use when detailed information should be available on demand without overwhelming the page, e.g. process steps or detailed specifications.
+    de: Gliedert Inhalte in auf- und zuklappbare Abschnitte, damit lange Seiten kompakt bleiben. Geeignet, wenn Detailinformationen bei Bedarf verfügbar sein sollen, ohne die Seite zu überladen, z. B. Prozessschritte oder detaillierte Spezifikationen.
+icms_layout_contact:
+  old:
+    en: A contact layout provides visitors with an easy way to connect with the company through clear information and user-friendly forms. Various contact options like mailto, booking link, and phone link can be integrated flexibly.
+    de: Ein Kontakt-Layout bietet Besuchenden eine einfache Möglichkeit, mit dem Unternehmen in Verbindung zu treten, durch klare Infos und benutzerfreundliche Formulare. Unterschiedliche Kontaktoptionen wie Mailto, Booking-Link und Telefon-Link können flexibel integriert werden.
+  new:
+    en: A contact section with intro text, contact options (buttons such as mailto, phone, or booking links), an optional image, and an optional webform. Use near the end of a page to make getting in touch easy.
+    de: Ein Kontaktabschnitt mit Einleitungstext, Kontaktmöglichkeiten (Buttons wie Mailto-, Telefon- oder Buchungslinks), optionalem Bild und optionalem Webformular. Gegen Ende einer Seite einsetzen, um die Kontaktaufnahme einfach zu machen.
+icms_layout_contenthub:
+  old:
+    en: The <em>Content Hub</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of content hub articles, either as a filterable overview or limited to chosen topics or the topics of the current page. Can be displayed as a grid or slider. Use it for topic overview pages or to point to related articles.
+    de: Zeigt eine automatisch aktualisierte Liste von Content-Hub-Beiträgen – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Darstellung als Raster oder Slider. Für Themenübersichten oder um auf verwandte Beiträge zu verweisen.
+icms_layout_downloads:
+  old:
+    en: The Download component displays a list of available files for download. Documents in various formats can be selected within the component and are available for visitors to download.
+  new:
+    en: Lists documents (PDFs, files) for download with an introductory text. Use when visitors need brochures, factsheets, forms, or other files.
+    de: Listet Dokumente (PDFs, Dateien) mit einem Einleitungstext zum Herunterladen auf. Geeignet, wenn Besuchende Broschüren, Factsheets, Formulare oder andere Dateien benötigen.
+icms_layout_event:
+  old:
+    en: The <em>Event</em> provides functionalities and data structures to capture scheduled activities, enriched with structured data as needed.
+  new:
+    en: Shows upcoming events, either as teasers sorted by start date or as a calendar, optionally limited to chosen topics or the topics of the current page. Past events are hidden from the teaser list automatically. Use it for an event overview or to show related events on other pages.
+    de: Zeigt bevorstehende Veranstaltungen, entweder als Teaser nach Startdatum sortiert oder als Kalender, optional eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Vergangene Veranstaltungen werden in der Teaserliste automatisch ausgeblendet. Für eine Veranstaltungsübersicht oder um passende Veranstaltungen auf anderen Seiten anzuzeigen.
+icms_layout_faq:
+  old:
+    en: An FAQ layout addresses questions in advance, builds trust, and reduces support effort. The accordion structure presents frequently asked questions clearly, while buttons link to further content.
+    de: Ein FAQ-Layout klärt Fragen im Vorfeld, schafft Vertrauen und reduziert Support-Aufwand. Durch die Akkordeon-Struktur werden häufig gestellte Fragen übersichtlich dargestellt, während Buttons zu weiterführenden Inhalten führen.
+  new:
+    en: Answers frequently asked questions in an accordion. Builds trust and reduces support effort; each entry is an FAQ element with a question and answer. Use 4-8 concise entries, optionally with buttons linking to further content.
+    de: Beantwortet häufig gestellte Fragen in einem Akkordeon. Schafft Vertrauen und reduziert den Support-Aufwand; jeder Eintrag ist ein FAQ-Element mit Frage und Antwort. Idealerweise 4–8 knappe Einträge, optional mit Buttons zu weiterführenden Inhalten.
+icms_layout_gallery:
+  old:
+    en: The gallery layout presents visual content attractively and creates a lasting impression through quality and emotions. Images are displayed in a grid and can be enlarged via a lightbox, with intuitive navigation through arrows or swipe gestures.
+    de: Das Gallery Layout präsentiert visuelle Inhalte ansprechend und schafft einen bleibenden Eindruck durch Qualität und Emotionen. Bilder werden im Raster dargestellt und können per Lightbox vergrößert werden, mit intuitiver Navigation durch Pfeile oder Swipe-Gesten.
+  new:
+    en: Displays multiple images in a grid with lightbox zoom. Use for visual storytelling such as projects, events, or products where the imagery itself is the content.
+    de: Zeigt mehrere Bilder in einem Raster mit Lightbox-Vergrösserung. Für visuelles Storytelling, etwa bei Projekten, Events oder Produkten, bei denen die Bilder selbst der Inhalt sind.
+icms_layout_hero_image:
+  old:
+    en: The hero image layout creates a strong first impression and deliberately evokes emotions that resonate with the target audience. In addition to the image, it can include a title, pre-title, sub-title, and multiple call-to-action buttons.
+    de: Das Hero Image Layout schafft einen starken ersten Eindruck und weckt gezielt Emotionen, die zur Zielgruppe passen. Neben dem Bild können Titel, Pre-Title, Sub-Title und mehrere Call-to-Action-Buttons integriert werden.
+  new:
+    en: The page-opening hero section with a large emotional image, pre-title, title, subtitle, and optional call-to-action buttons. Use exactly once as the first element of a page to make a strong first impression.
+    de: Der Hero-Abschnitt zum Seitenauftakt mit grossem, emotionalem Bild, Pretitle, Titel, Untertitel und optionalen Call-to-Action-Buttons. Genau einmal als erstes Element einer Seite einsetzen, um einen starken ersten Eindruck zu schaffen.
+icms_layout_iframe:
+  old: {}
+  new:
+    en: Embeds external content (maps, videos, third-party tools) via an iframe embed code with configurable height. Only use when the content genuinely lives on an external service.
+    de: Bettet externe Inhalte (Karten, Videos, Tools von Drittanbietern) per iFrame-Embed-Code mit einstellbarer Höhe ein. Nur verwenden, wenn der Inhalt tatsächlich auf einem externen Dienst liegt.
+icms_layout_link_lists:
+  old: {}
+  new:
+    en: Presents grouped lists of links, each group with its own title and links. Use for resource collections, related pages, or sitemap-like overviews.
+    de: Stellt gruppierte Linklisten dar, jede Gruppe mit eigenem Titel und eigenen Links. Für Ressourcensammlungen, verwandte Seiten oder sitemap-ähnliche Übersichten.
+icms_layout_listing:
+  old:
+    en: The <em>Listing</em> displays teasers of the selected content types, either as a filterable overview or narrowed down to specific topics, sorted by date, title or weight.
+    de: Die <em>Auflistung</em> zeigt Teaser der ausgewählten Inhaltstypen – als filterbare Übersicht oder eingeschränkt auf bestimmte Themen – sortiert nach Datum, Titel oder Gewichtung.
+    fr: La <em>liste</em> affiche des aperçus des types de contenu sélectionnés – sous forme de vue d’ensemble filtrable ou limitée à certains thèmes – triés par date, titre ou pondération.
+    it: L’<em>elenco</em> mostra le anteprime dei tipi di contenuto selezionati – come panoramica filtrabile o limitata a determinati temi – ordinate per data, titolo o peso.
+  new:
+    en: Shows an automatically updated list of teasers for the selected content types, either as a filterable overview or limited to chosen topics or the topics of the current page. Sorted by date, title or weight, as a grid or slider. Use it for overview pages instead of maintaining teasers by hand.
+    de: Zeigt eine automatisch aktualisierte Liste von Teasern der ausgewählten Inhaltstypen – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Sortiert nach Datum, Titel oder Gewichtung, als Raster oder Slider. Für Übersichtsseiten, statt Teaser von Hand zu pflegen.
+    fr: Affiche une liste d’aperçus mise à jour automatiquement pour les types de contenu sélectionnés, sous forme de vue d’ensemble filtrable ou limitée à des thèmes choisis ou aux thèmes de la page actuelle. Triée par date, titre ou pondération, en grille ou en slider. À utiliser pour les pages d’aperçu plutôt que de gérer les aperçus manuellement.
+    it: Mostra un elenco di anteprime aggiornato automaticamente per i tipi di contenuto selezionati, come panoramica filtrabile o limitato a temi scelti o ai temi della pagina corrente. Ordinato per data, titolo o peso, in griglia o come slider. Da usare per le pagine panoramiche invece di gestire le anteprime manualmente.
+icms_layout_location:
+  old:
+    en: The <em>Location</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows locations as markers on a map together with a list of location teasers, either as a filterable overview or limited to chosen topics or the topics of the current page. The map adapts to the locations shown. Use it for a locations or branches page.
+    de: Zeigt Standorte als Markierungen auf einer Karte zusammen mit einer Liste von Standort-Teasern – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Der Kartenausschnitt passt sich den angezeigten Standorten an. Für eine Standort- oder Filialübersicht.
+icms_layout_media:
+  old: {}
+  new:
+    en: Displays one or more media items (image or video) without additional text. Use as a visual break or to show a single strong visual between content sections.
+    de: Zeigt ein oder mehrere Medien (Bild oder Video) ohne zusätzlichen Text. Als visuelle Auflockerung oder um ein einzelnes starkes Bild zwischen Inhaltsabschnitten zu zeigen.
+icms_layout_news:
+  old:
+    en: The <em>News</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of news articles, either as a filterable overview or limited to chosen topics or the topics of the current page. Can be displayed as a grid or slider. Use it for the news overview or to show the latest news on other pages.
+    de: Zeigt eine automatisch aktualisierte Liste von News – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Darstellung als Raster oder Slider. Für die News-Übersicht oder um aktuelle News auf anderen Seiten anzuzeigen.
+icms_layout_partnerships:
+  old:
+    en: This component presents partner brands and quality seals to build trust in products and services.
+    de: Diese Komponente präsentiert Partner-Brands und Gütesiegel, um Vertrauen in Produkte und Dienstleistungen zu stärken.
+  new:
+    en: Showcases partner and certification logos to build credibility. Combines intro text with a list of partnership elements (logos with optional links).
+    de: Präsentiert Partner- und Zertifizierungslogos, um Glaubwürdigkeit zu schaffen. Kombiniert einen Einleitungstext mit einer Liste von Partnerschaftselementen (Logos mit optionalem Link).
+icms_layout_people:
+  old:
+    en: The <em>Team structured</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+    de: The <em>Team structured</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of people maintained as separate profiles, either as a filterable overview or limited to chosen topics or the topics of the current page. Sorted by default order, alphabetically by last name, or by weight, as a grid or slider. Unlike the Team layout, each person is maintained once and can appear on many pages.
+    de: Zeigt eine automatisch aktualisierte Liste von Personen, die als eigene Profile gepflegt werden – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Sortiert nach Standardreihenfolge, alphabetisch nach Nachname oder nach Gewichtung, als Raster oder Slider. Anders als beim Team-Layout wird jede Person nur einmal erfasst und kann auf vielen Seiten erscheinen.
+icms_layout_pressrelease:
+  old:
+    en: The <em>Press release</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+    de: The <em>Press release</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of press releases, either as a filterable overview or limited to chosen topics or the topics of the current page. Can be displayed as a grid or slider. Use it for the media or press page, or to show related press releases on other pages.
+    de: Zeigt eine automatisch aktualisierte Liste von Pressemitteilungen – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Darstellung als Raster oder Slider. Für die Medien- oder Presseseite oder um passende Pressemitteilungen auf anderen Seiten anzuzeigen.
+icms_layout_product:
+  old:
+    en: The <em>Product</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+    de: The <em>Product</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of products, either as a filterable overview or limited to chosen topics or the topics of the current page. Can be displayed as a grid or slider. Use it for product overviews or to show related products on other pages.
+    de: Zeigt eine automatisch aktualisierte Liste von Produkten – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Darstellung als Raster oder Slider. Für Produktübersichten oder um passende Produkte auf anderen Seiten anzuzeigen.
+icms_layout_project:
+  old:
+    en: The <em>Project</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+    de: The <em>Referenz</em> is a set of functionalities and data structures that allows you to capture topic contributions, which can be supplemented based on structured data.
+  new:
+    en: Shows an automatically updated list of projects (references), either as a filterable overview or limited to chosen topics or the topics of the current page. Can be displayed as a grid or slider. Use it for a reference overview or to show related projects on other pages.
+    de: Zeigt eine automatisch aktualisierte Liste von Referenzen (Projekten) – als filterbare Übersicht oder eingeschränkt auf gewählte Themen bzw. die Themen der aktuellen Seite. Darstellung als Raster oder Slider. Für eine Referenzübersicht oder um passende Projekte auf anderen Seiten anzuzeigen.
+icms_layout_table:
+  old:
+    en: Configurable table for data presentation.
+    de: Konfigurierbare Tabelle zu Darstellung von Daten.
+  new:
+    en: Presents structured data in a configurable table with a title and optional intro text. Use for comparisons, pricing, specifications, or schedules — not for layout purposes.
+    de: Stellt strukturierte Daten in einer konfigurierbaren Tabelle mit Titel und optionalem Einleitungstext dar. Für Vergleiche, Preise, Spezifikationen oder Zeitpläne – nicht für Layoutzwecke.
+icms_layout_team:
+  old:
+    en: The team layout strengthens the human connection by showcasing real people behind the brand and building trust. Optionally, a description, email, phone number, booking link, and LinkedIn connection can be added.
+    de: Das Team Layout stärkt die menschliche Verbindung, indem es echte Personen hinter der Marke zeigt und Vertrauen aufbaut. Optional können Beschreibung, E-Mail, Telefonnummer, Buchungslink und LinkedIn-Verknüpfung hinzugefügt werden.
+  new:
+    en: Introduces team members with photo, name, position, and contact options. Builds trust by showing the real people behind the brand — use on about, contact, or service pages.
+    de: Stellt Teammitglieder mit Foto, Name, Funktion und Kontaktmöglichkeiten vor. Schafft Vertrauen, indem es die Menschen hinter der Marke zeigt – geeignet für Über-uns-, Kontakt- oder Dienstleistungsseiten.
+icms_layout_teasers:
+  old:
+    en: The teaser element sparks curiosity and motivates action through clear structure and appealing design. An emotional headline with a clear value proposition conveys the core message in just a few seconds.
+    de: Das Teaser-Element weckt Neugier und motiviert zur Aktion durch klare Struktur und ansprechendes Design. Eine emotionale Headline mit klarem Nutzenversprechen vermittelt die Kernbotschaft in wenigen Sekunden.
+  new:
+    en: Teases selected pages as cards linking to the full content. Pick existing pages instead of writing new text — use to guide visitors to related or featured pages.
+    de: Teasert ausgewählte Seiten als Karten mit Link zum vollständigen Inhalt. Es werden bestehende Seiten ausgewählt statt neuer Text verfasst – geeignet, um Besuchende zu verwandten oder hervorgehobenen Seiten zu führen.
+icms_layout_testimonial:
+  old:
+    en: The clients layout signals trust and competence by showcasing successful projects and well-known clients.
+    de: 'Das Referenzen-Layout signalisiert Vertrauen und Kompetenz durch die Präsentation erfolgreicher Projekte und bekannter Kundinnen. '
+  new:
+    en: Highlights reference clients and successful projects, typically with client logos and short descriptive text. Signals competence and builds trust; use logo elements for the client logos.
+    de: Hebt Referenzkunden und erfolgreiche Projekte hervor, typischerweise mit Kundenlogos und kurzem Beschreibungstext. Signalisiert Kompetenz und schafft Vertrauen; für die Kundenlogos Logo-Elemente verwenden.
+icms_layout_testimonials:
+  old:
+    en: The testimonials component builds trust by presenting real customer opinions in an appealing layout. It highlights the authenticity of the offer and convinces potential customers of quality and reliability.
+    de: Die Testimonials-Komponente baut Vertrauen auf, indem sie echte Kundenmeinungen in einem ansprechenden Layout präsentiert. Sie unterstreicht die Authentizität des Angebots und überzeugt potenzielle Kund*innen von Qualität und Zuverlässigkeit.
+  new:
+    en: Presents customer quotes with name, position, and optional photo or logo. Authentic social proof — use 2-4 short, credible quotes that support the page's message.
+    de: Präsentiert Kundenzitate mit Name, Funktion und optionalem Foto oder Logo. Authentischer Social Proof – idealerweise 2–4 kurze, glaubwürdige Zitate, die die Botschaft der Seite stützen.
+icms_layout_text:
+  old:
+    en: This component is used for capturing body text and enables easy and structured input of longer content. It supports clear text presentation and enhances readability through appealing formatting.
+    de: Diese Komponente dient zur Erfassung von Fließtext und ermöglicht eine einfache und strukturierte Eingabe längerer Inhalte. Sie unterstützt eine klare Textdarstellung und fördert die Lesbarkeit durch ansprechende Formatierung.
+  new:
+    en: The standard body text section with pretitle, title, rich text, and optional buttons. The workhorse for explanatory written content — use whenever no specialized layout fits.
+    de: Der Standard-Textabschnitt mit Pretitle, Titel, formatiertem Text und optionalen Buttons. Das Arbeitspferd für erklärende Inhalte – immer dann verwenden, wenn kein spezialisiertes Layout passt.
+icms_layout_text_image_intro:
+  old:
+    en: An empathetic introduction builds trust and guides users in the right direction from the start. It is especially important in business models with personal contact and strategically uses emotions, images, and language.
+    de: Eine empathische Einführung schafft Vertrauen und lenkt Nutzende von Beginn an in die richtige Richtung. Sie ist besonders in Geschäftsmodellen mit persönlichem Kontakt wichtig und nutzt gezielt Emotionen, Bilder und Sprache.
+  new:
+    en: An introduction section combining a personal, empathetic text with an image and optional signature. Use near the top of a page (after the hero) to welcome visitors and set the tone, especially where personal contact matters.
+    de: Ein Einführungsabschnitt, der einen persönlichen, empathischen Text mit einem Bild und optionaler Unterschrift kombiniert. Weit oben auf der Seite (nach dem Hero) einsetzen, um Besuchende willkommen zu heissen und den Ton zu setzen, besonders wo persönlicher Kontakt wichtig ist.
+icms_layout_text_media:
+  old:
+    en: A flexible website layout combines text with images or videos to present content attractively. Responsive design adapts the layout to different screen sizes, ensuring optimal usability.
+    de: Ein flexibles Website-Layout kombiniert Text mit Bildern oder Videos, um Inhalte ansprechend zu präsentieren. Durch responsives Design passt sich das Layout verschiedenen Bildschirmgrößen an und bietet eine optimale Benutzerfreundlichkeit.
+  new:
+    en: A two-part section combining text with an image or video side by side. Use to explain a topic with visual support; alternate media position across consecutive sections for visual rhythm.
+    de: Ein zweiteiliger Abschnitt mit Text und Bild oder Video nebeneinander. Erklärt ein Thema mit visueller Unterstützung; bei aufeinanderfolgenden Abschnitten die Medienposition abwechseln, um einen visuellen Rhythmus zu schaffen.
+icms_layout_textcol_iconlist:
+  old:
+    en: The USP layout clearly and attractively highlights the unique advantages of an offer. Visual design and appropriate icons support emotional appeal and encourage interaction.
+    de: Das USP-Layout bringt die einzigartigen Vorteile eines Angebots klar und ansprechend auf den Punkt. Visuelle Gestaltung und passende Icons unterstützen die emotionale Ansprache und fördern die Interaktion.
+  new:
+    en: Highlights the unique selling points of an offer as a list of icon-and-text elements next to introductory text. Use for 3-6 crisp benefit statements, each as its own USP element.
+    de: Hebt die Alleinstellungsmerkmale eines Angebots als Liste von Icon-Text-Elementen neben einem Einleitungstext hervor. Für 3–6 prägnante Nutzenaussagen, jede als eigenes USP-Element.
+icms_layout_timeline:
+  old: {}
+  new:
+    en: Presents chronological steps or milestones as a timeline of elements, each with title, text, and optional media. Use for company history, project phases, or step-by-step processes.
+    de: Stellt chronologische Schritte oder Meilensteine als Zeitstrahl dar, jedes Element mit Titel, Text und optionalen Medien. Für Firmengeschichte, Projektphasen oder Schritt-für-Schritt-Prozesse.
+icms_link_list_element:
+  old: {}
+  new:
+    en: 'A single link group used inside the Link Lists layout: a title, optional description, and one or more links.'
+    de: 'Eine einzelne Linkgruppe im Layout «Link Lists»: ein Titel, eine optionale Beschreibung und ein oder mehrere Links.'
+icms_logo_element:
+  old: {}
+  new:
+    en: A single client or reference logo used inside the Clients layout, optionally linking to the client's website or a case study.
+    de: Ein einzelnes Kunden- oder Referenzlogo im Layout «Referenzen», optional mit Link zur Website des Kunden oder zu einer Fallstudie.
+icms_partnership_element:
+  old: {}
+  new:
+    en: A single partner or certification logo used inside the Partnership layout, optionally linking to the partner's website.
+    de: Ein einzelnes Partner- oder Zertifizierungslogo im Layout «Partnerschaften», optional mit Link zur Website des Partners.
+icms_team_element:
+  old: {}
+  new:
+    en: 'A single team member used inside the Team layout: name, position, photo, and optional contact details (email, phone) and buttons.'
+    de: 'Ein einzelnes Teammitglied im Team-Layout: Name, Funktion, Foto und optionale Kontaktangaben (E-Mail, Telefon) sowie Buttons.'
+icms_testimonial_element:
+  old: {}
+  new:
+    en: 'A single customer quote used inside the Testimonials layout: the quote text plus the customer''s name, position, and optional photo or company logo.'
+    de: 'Ein einzelnes Kundenzitat im Layout «Testimonials»: der Zitattext sowie Name, Funktion und optional Foto oder Firmenlogo der zitierten Person.'
+icms_timeline_element:
+  old: {}
+  new:
+    en: 'A single timeline entry used inside the Timeline layout: a date or milestone title, descriptive text, and optional media and buttons.'
+    de: 'Ein einzelner Eintrag im Layout «Timeline»: ein Datum oder Meilenstein als Titel, ein beschreibender Text sowie optionale Medien und Buttons.'
