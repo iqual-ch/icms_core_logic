@@ -152,7 +152,9 @@ class AnchorNavigationTranslationUpdateTest extends KernelTestBase {
   protected function validateDraft(int $id): array {
     $storage = $this->container->get('entity_type.manager')->getStorage('paragraph');
     $storage->resetCache();
-    $draft = $storage->load($id);
+    // Work on a clone, like an entity form: the storage returns the same object
+    // for the stored revision that the validation compares the draft with.
+    $draft = clone $storage->load($id);
     $draft->setNewRevision();
     $draft->isDefaultRevision(FALSE);
     $draft->set('status', FALSE);
