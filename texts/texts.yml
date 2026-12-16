@@ -117,6 +117,13 @@ no_results:
     de: 'Derzeit sind keine Inhalte verfügbar.'
     fr: 'Aucun contenu n''est actuellement disponible.'
     it: 'Attualmente non sono disponibili contenuti.'
+page_title:
+  context: search
+  default:
+    en: Search
+    de: Suche
+    fr: Recherche
+    it: Ricerca
 profile_picture_of:
   context: bundle
   default:

@@ -2793,3 +2793,12 @@ function icms_core_logic_update_108008() {
     '@roles' => implode(', ', $granted),
   ]);
 }
+
+/**
+ * Import the search page title (LM-515).
+ */
+function icms_core_logic_update_108012() {
+  icms_core_logic_import_default_texts();
+
+  return (string) new TranslatableMarkup('Imported the missing default texts, adding the search page title. Existing texts are unchanged.');
+}
