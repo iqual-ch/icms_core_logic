@@ -2753,7 +2753,9 @@ function icms_core_logic_update_108007() {
     return (string) new TranslatableMarkup('The anchor navigation already limits untranslatable fields to the default translation.');
   }
   $config->set($key, '1')->save();
-  // The entity bundle info caches the setting.
+  // The entity bundle info caches the setting, and is rebuilt from the config
+  // entity, which may still be in memory with the old value.
+  \Drupal::entityTypeManager()->getStorage('language_content_settings')->resetCache();
   \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
 
   return (string) new TranslatableMarkup('The anchor navigation now limits untranslatable fields to the default translation.');
