@@ -5,7 +5,8 @@
  * The shell frames the frontend; a link to a Drupal page followed inside
  * that frame (admin, user, node forms) would nest Drupal's navigation in its
  * own iframe. Pages framed by the backend origin itself navigate the top
- * window instead. blökkli's iframe pages are not attached to this library.
+ * window instead. Pages framed on purpose (blökkli's iframe pages, Entity
+ * Browser) do not get this library.
  */
 
 (() => {

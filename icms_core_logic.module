@@ -289,8 +289,9 @@ function icms_core_logic_preprocess_top_bar_page_actions(array &$variables): voi
  * Implements hook_page_attachments().
  *
  * Drupal pages on the backend domain leave the site shell if loaded inside
- * it (see js/frame-bust.js); blökkli's iframe pages are framed by the
- * frontend on purpose and stay out of it.
+ * it (see js/frame-bust.js). Pages framed on purpose stay out of it: blökkli's
+ * iframe pages, framed by the frontend, and the Entity Browser displays,
+ * framed by the form that opens them (routes "entity_browser.<browser ID>").
  */
 function icms_core_logic_page_attachments(array &$attachments): void {
   $request = \Drupal::request();
@@ -298,7 +299,9 @@ function icms_core_logic_page_attachments(array &$attachments): void {
     return;
   }
   $route_name = (string) \Drupal::routeMatch()->getRouteName();
-  if ($request->query->get('paragraphsBlokkli') || str_starts_with($route_name, 'paragraphs_blokkli.')) {
+  if ($request->query->get('paragraphsBlokkli')
+    || str_starts_with($route_name, 'paragraphs_blokkli.')
+    || str_starts_with($route_name, 'entity_browser.')) {
     return;
   }
   $attachments['#attached']['library'][] = 'icms_core_logic/frame_bust';

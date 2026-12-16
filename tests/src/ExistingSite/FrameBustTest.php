@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\icms_core_logic\ExistingSite;
+
+use Drupal\Component\Utility\UrlHelper;
+use PHPUnit\Framework\Attributes\Group;
+use weitzman\DrupalTestTraits\ExistingSiteBase;
+
+/**
+ * Tests which backend pages leave a frame they are loaded in.
+ *
+ * @see icms_core_logic_page_attachments()
+ */
+#[Group('icms_core_logic')]
+class FrameBustTest extends ExistingSiteBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->assertStringStartsWith('backend.', (string) parse_url($this->baseUrl, PHP_URL_HOST), 'The library is only attached on the backend domain.');
+
+    $this->drupalLogin($this->createUser([
+      'access administration pages',
+      'access content overview',
+      'access paragraphs_library_items entity browser pages',
+      'create icms_page content',
+    ]));
+  }
+
+  /**
+   * The Entity Browser modal of the node form stays in its iframe (ICMS-866).
+   */
+  public function testEntityBrowserModalStaysFramed(): void {
+    $this->drupalGet('/entity-browser/modal/paragraphs_library_items');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->elementExists('css', 'form.entity-browser-form');
+    $this->assertNotContains('icms_core_logic/frame_bust', $this->getPageLibraries());
+  }
+
+  /**
+   * Other backend pages still leave the site shell.
+   */
+  public function testBackendPagesLeaveTheFrame(): void {
+    foreach (['/admin/content', '/node/add/icms_page'] as $path) {
+      $this->drupalGet($path);
+      $this->assertSession()->statusCodeEquals(200);
+      $this->assertContains('icms_core_logic/frame_bust', $this->getPageLibraries(), $path);
+    }
+  }
+
+  /**
+   * The libraries of the current page, independent of asset aggregation.
+   *
+   * @return string[]
+   *   The library names Drupal's Ajax page state lists.
+   */
+  private function getPageLibraries(): array {
+    $json = $this->assertSession()->elementExists('css', 'script[data-drupal-selector="drupal-settings-json"]')->getHtml();
+    $settings = json_decode($json, TRUE, flags: JSON_THROW_ON_ERROR);
+    $this->assertNotEmpty($settings['ajaxPageState']['libraries'] ?? '', 'The page lists its libraries.');
+    return explode(',', UrlHelper::uncompressQueryParameter($settings['ajaxPageState']['libraries']));
+  }
+
+}
