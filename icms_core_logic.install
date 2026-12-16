@@ -2725,6 +2725,15 @@ function icms_core_logic_update_108005() {
 }
 
 /**
+ * Import the error page texts (ICMS-1046).
+ */
+function icms_core_logic_update_108006() {
+  icms_core_logic_import_default_texts();
+
+  return (string) new TranslatableMarkup('Imported the missing default texts, such as the error page texts. Existing texts are unchanged.');
+}
+
+/**
  * Align the translation settings of the anchor navigation (ICMS-1056).
  *
  * Update 9051 shipped the paragraph type with untranslatable_fields_hide off,
