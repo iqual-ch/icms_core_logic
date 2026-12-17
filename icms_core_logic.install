@@ -3062,3 +3062,31 @@ function _icms_core_logic_add_teaser_limit(string $paragraph_type): array {
 
   return $messages;
 }
+
+/**
+ * Use sentence case for the "Listing type" field label (ICMS-846).
+ *
+ * Changes the label from "Listing Type" on every paragraph type that has
+ * field_icms_listing_type, so bundle listing layouts are covered too. A label
+ * the project changed is left alone. The config translations are correct
+ * already.
+ */
+function icms_core_logic_update_108017() {
+  $changed = [];
+  $fields = \Drupal::entityTypeManager()->getStorage('field_config')->loadByProperties([
+    'entity_type' => 'paragraph',
+    'field_name' => 'field_icms_listing_type',
+  ]);
+  foreach ($fields as $field) {
+    // Compare the stored label, not a translated or overridden one.
+    $stored = \Drupal::configFactory()->getEditable('field.field.' . $field->id());
+    if ($stored->get('label') !== 'Listing Type') {
+      continue;
+    }
+    $stored->set('label', 'Listing type')->save();
+    $changed[] = $field->getTargetBundle();
+  }
+  return $changed
+    ? (string) new TranslatableMarkup('Changed the label to "Listing type" on: @layouts.', ['@layouts' => implode(', ', $changed)])
+    : (string) new TranslatableMarkup('No "Listing Type" label to change.');
+}
