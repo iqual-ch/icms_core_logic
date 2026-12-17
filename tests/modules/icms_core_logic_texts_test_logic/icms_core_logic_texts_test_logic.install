@@ -1,0 +1,18 @@
+<?php
+
+/**
+ * @file
+ * Install functions of the texts test module.
+ */
+
+/**
+ * Imports a default text, like the logic module of a bundle.
+ */
+function icms_core_logic_texts_test_logic_import_default_texts(): void {
+  \Drupal::service('texts_sync.service')->import([
+    'example' => [
+      'context' => 'texts_test',
+      'default' => ['en' => 'Example', 'de' => 'Beispiel'],
+    ],
+  ], NULL, FALSE);
+}

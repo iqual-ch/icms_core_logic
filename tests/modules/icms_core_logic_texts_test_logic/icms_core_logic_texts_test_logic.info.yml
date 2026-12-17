@@ -1,0 +1,6 @@
+name: 'ICMS core logic texts test'
+type: module
+description: 'Stands in for a bundle logic module with default texts.'
+package: Testing
+hidden: true
+core_version_requirement: ^11

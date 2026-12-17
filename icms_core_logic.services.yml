@@ -31,6 +31,11 @@ services:
     arguments: ['@icms_core_logic.site_shell', '@http_kernel']
     tags:
       - { name: event_subscriber }
+  icms_core_logic.default_texts_install_subscriber:
+    class: Drupal\icms_core_logic\EventSubscriber\DefaultTextsInstallSubscriber
+    arguments: ['@module_handler']
+    tags:
+      - { name: event_subscriber }
   icms_core_logic.blokkli_editor:
     class: Drupal\icms_core_logic\BlokkliEditor
     arguments: ['@paragraphs_blokkli.config', '@icms_core_logic.backend_domain', '@entity.repository', '@current_user', '@request_stack']
