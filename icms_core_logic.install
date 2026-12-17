@@ -2951,3 +2951,114 @@ function icms_core_logic_update_108015() {
   }
   return (string) new TranslatableMarkup('Installed scheduler_content_moderation_integration.');
 }
+
+/**
+ * Add the "Number of teasers" field to the listing layout (ICMS-846).
+ *
+ * A number N > 0 is the page size of the "Load more" button, 0 shows all
+ * matching teasers at once. Existing paragraphs keep no value (NULL) and the
+ * standard page size with "Load more". Bundle listing layouts get the field from their own logic modules
+ * through _icms_core_logic_add_teaser_limit().
+ */
+function icms_core_logic_update_108016() {
+  $messages = _icms_core_logic_add_teaser_limit('icms_layout_listing');
+  return $messages
+    ? implode(' ', $messages)
+    : (string) new TranslatableMarkup('The listing layout already has the number of teasers field.');
+}
+
+/**
+ * Adds the "Number of teasers" field to a listing paragraph type.
+ *
+ * Shared by the update hooks of core and of every bundle that ships a listing
+ * layout (the bundle logic modules load this file). The records come from the
+ * payload of update 108016, with the paragraph type swapped; what the site
+ * already has is kept: existing storage, field, form display component and
+ * config translations are left alone, a project's own form display is only
+ * extended.
+ *
+ * @param string $paragraph_type
+ *   The listing paragraph type, e.g. "icms_layout_news".
+ *
+ * @return string[]
+ *   What changed; a "Skipped" message when the paragraph type does not exist;
+ *   empty when nothing needed changing.
+ */
+function _icms_core_logic_add_teaser_limit(string $paragraph_type): array {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  if (!$entity_type_manager->getStorage('paragraphs_type')->load($paragraph_type)) {
+    return [(string) new TranslatableMarkup('Skipped: the paragraph type @type does not exist.', ['@type' => $paragraph_type])];
+  }
+
+  $field_name = 'field_icms_teaser_limit';
+  $directory = '108016';
+  $template_bundle = 'icms_layout_listing';
+  $messages = [];
+  $created = 0;
+
+  $storage_name = "field.storage.paragraph.$field_name";
+  $field_name_full = "field.field.paragraph.$paragraph_type.$field_name";
+  $installer = \Drupal::service('icms_core_logic.update_config_installer');
+
+  $created += (int) _icms_core_logic_import_config_entity($storage_name, 'field_storage_config', $directory);
+
+  if (!\Drupal::service('config.storage')->exists($field_name_full)) {
+    $record = _icms_core_logic_read_exported_config("field.field.paragraph.$template_bundle.$field_name", $directory);
+    if ($record) {
+      array_walk_recursive($record, static function (&$value) use ($template_bundle, $paragraph_type): void {
+        if (is_string($value)) {
+          $value = str_replace($template_bundle, $paragraph_type, $value);
+        }
+      });
+    }
+    $created += (int) $installer->importConfigEntity($field_name_full, $record);
+  }
+  if ($created > 0) {
+    $entity_type_manager->clearCachedDefinitions();
+    \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+    \Drupal::service('entity_type.bundle.info')->clearCachedBundles();
+    $messages[] = "Added the number of teasers field to $paragraph_type.";
+  }
+
+  // Show the field in the editor form. A hidden field would never be set.
+  $display = $entity_type_manager->getStorage('entity_form_display')->loadOverrideFree("paragraph.$paragraph_type.default");
+  if ($display && !$display->getComponent($field_name) && \Drupal::service('config.storage')->exists($field_name_full)) {
+    $weights = array_column($display->getComponents(), 'weight');
+    $display->setComponent($field_name, [
+      'type' => 'number',
+      'weight' => $weights ? max($weights) + 1 : 0,
+      'region' => 'content',
+      'settings' => ['placeholder' => 'Standard (12|3)'],
+      'third_party_settings' => [],
+    ])->save();
+    $messages[] = "Added the number of teasers field to the $paragraph_type form.";
+  }
+
+  // Config translations of the label and help text, for the site's languages.
+  $language_manager = \Drupal::languageManager();
+  if ($language_manager instanceof ConfigurableLanguageManagerInterface && \Drupal::service('config.storage')->exists($field_name_full)) {
+    $base_path = DRUPAL_ROOT . '/' . \Drupal::service('extension.list.module')->getPath('icms_core_logic') . "/config/update/$directory/language";
+    foreach (array_keys($language_manager->getLanguages()) as $langcode) {
+      $file = "$base_path/$langcode/field.field.paragraph.$template_bundle.$field_name.yml";
+      $override = $language_manager->getLanguageConfigOverride($langcode, $field_name_full);
+      if (!is_readable($file) || !$override->isNew()) {
+        continue;
+      }
+      $data = Yaml::parseFile($file);
+      if (is_array($data) && $data) {
+        $override->setData($data)->save();
+      }
+    }
+  }
+
+  // Expose the field in the GraphQL schema.
+  $graphql = \Drupal::configFactory()->getEditable('graphql.graphql_servers.graphql');
+  $key = "schema_configuration.core_composable.fields.paragraph.$field_name";
+  if (!$graphql->isNew() && $graphql->get($key) !== $field_name) {
+    $graphql->set($key, $field_name)->save();
+    \Drupal::service('config.factory')->reset('graphql.graphql_servers.graphql');
+    $messages[] = 'Exposed the number of teasers field in the GraphQL schema.';
+  }
+
+  return $messages;
+}
