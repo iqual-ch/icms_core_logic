@@ -3090,3 +3090,110 @@ function icms_core_logic_update_108017() {
     ? (string) new TranslatableMarkup('Changed the label to "Listing type" on: @layouts.', ['@layouts' => implode(', ', $changed)])
     : (string) new TranslatableMarkup('No "Listing Type" label to change.');
 }
+
+/**
+ * Link media listings to the edit form instead of the file (ICMS-843).
+ *
+ * The canonical URL of a media item is its file (ICMS-641), so the name column
+ * of the media overview and of the scheduled media led out of the backend. A
+ * name column the project changed is left alone. Also imports the translations
+ * of the "Back to media overview" link.
+ */
+function icms_core_logic_update_108018() {
+  icms_core_logic_import_translations();
+
+  // The shipped rewrite of the name column; NULL when it has none.
+  $shipped = [
+    'media' => '{{ status }} {{ name }}',
+    'scheduler_scheduled_media' => NULL,
+  ];
+  $changed = [];
+  foreach (\Drupal::entityTypeManager()->getStorage('view')->loadMultipleOverrideFree(array_keys($shipped)) as $id => $view) {
+    $display = &$view->getDisplay('default');
+    $fields = $display['display_options']['fields'] ?? [];
+    $name = $fields['name'] ?? [];
+    $rewrite = empty($name['alter']['alter_text']) ? NULL : $name['alter']['text'];
+    if (empty($name['settings']['link_to_entity']) || $rewrite !== $shipped[$id] || !empty($name['alter']['make_link']) || isset($fields['edit_media'])) {
+      continue;
+    }
+
+    $name['settings']['link_to_entity'] = FALSE;
+    $name['alter']['alter_text'] = TRUE;
+    $name['alter']['text'] = ($rewrite ? '{{ status }} ' : '') . '{% if edit_media is not empty %}<a href="{{ edit_media }}">{{ name }}</a>{% else %}{{ name }}{% endif %}';
+
+    // Only fields in front of the name are available as its tokens.
+    $position = array_search('name', array_keys($fields), TRUE);
+    $display['display_options']['fields'] = array_slice($fields, 0, $position)
+      + ['edit_media' => _icms_core_logic_media_edit_url_field(), 'name' => $name]
+      + array_slice($fields, $position);
+    $view->save();
+    $changed[] = $id;
+  }
+
+  return $changed
+    ? (string) new TranslatableMarkup('Linked the media names to the edit form in the views: @views.', ['@views' => implode(', ', $changed)])
+    : (string) new TranslatableMarkup('No media listing with the shipped name column to change.');
+}
+
+/**
+ * The hidden views field that provides the edit URL of a media item.
+ *
+ * It is empty for users who may not edit the item.
+ */
+function _icms_core_logic_media_edit_url_field(): array {
+  return [
+    'id' => 'edit_media',
+    'table' => 'media',
+    'field' => 'edit_media',
+    'relationship' => 'none',
+    'group_type' => 'group',
+    'admin_label' => '',
+    'entity_type' => 'media',
+    'plugin_id' => 'entity_link_edit',
+    'label' => '',
+    'exclude' => TRUE,
+    'alter' => [
+      'alter_text' => FALSE,
+      'text' => '',
+      'make_link' => FALSE,
+      'path' => '',
+      'absolute' => FALSE,
+      'external' => FALSE,
+      'replace_spaces' => FALSE,
+      'path_case' => 'none',
+      'trim_whitespace' => FALSE,
+      'alt' => '',
+      'rel' => '',
+      'link_class' => '',
+      'prefix' => '',
+      'suffix' => '',
+      'target' => '',
+      'nl2br' => FALSE,
+      'max_length' => 0,
+      'word_boundary' => TRUE,
+      'ellipsis' => TRUE,
+      'more_link' => FALSE,
+      'more_link_text' => '',
+      'more_link_path' => '',
+      'strip_tags' => FALSE,
+      'trim' => FALSE,
+      'preserve_tags' => '',
+      'html' => FALSE,
+    ],
+    'element_type' => '',
+    'element_class' => '',
+    'element_label_type' => '',
+    'element_label_class' => '',
+    'element_label_colon' => FALSE,
+    'element_wrapper_type' => '',
+    'element_wrapper_class' => '',
+    'element_default_classes' => TRUE,
+    'empty' => '',
+    'hide_empty' => FALSE,
+    'empty_zero' => FALSE,
+    'hide_alter_empty' => TRUE,
+    'text' => 'edit',
+    'output_url_as_text' => TRUE,
+    'absolute' => FALSE,
+  ];
+}

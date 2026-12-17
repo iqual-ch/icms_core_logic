@@ -14,3 +14,6 @@ msgstr "Modifier le contenu de la page"
 
 msgid "Page settings"
 msgstr "Paramètres de la page"
+
+msgid "Back to media overview"
+msgstr "Retour à la liste des médias"

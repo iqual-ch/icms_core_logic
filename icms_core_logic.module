@@ -5,6 +5,7 @@
  * Runtime hooks and callbacks for ICMS core.
  */
 
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
@@ -14,6 +15,7 @@ use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
 use Drupal\Core\Url;
+use Drupal\media\MediaInterface;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
@@ -142,13 +144,52 @@ function icms_core_logic_email_registration_name_alter(string &$newAccountName, 
  * without a target origin, which only reaches a same-origin parent. The
  * blökkli editor runs on the frontend domain, Drupal on its backend domain
  * (see docs/routing.md), so a template that delivers cross-origin is used.
+ *
+ * Also corrects Gin's back link on media forms.
+ *
+ * @see _icms_core_logic_media_back_link()
  */
 function icms_core_logic_theme_registry_alter(array &$theme_registry): void {
+  // Gin sets the back link in its own preprocess, which runs after the
+  // modules' ones, so the correction is appended behind it.
+  if (in_array('gin_preprocess_breadcrumb', $theme_registry['breadcrumb']['preprocess functions'] ?? [], TRUE)) {
+    $theme_registry['breadcrumb']['preprocess functions'][] = '_icms_core_logic_media_back_link';
+  }
+
   if (!isset($theme_registry['paragraphs_blokkli_redirect'])) {
     return;
   }
   $theme_registry['paragraphs_blokkli_redirect']['path'] = \Drupal::service('extension.list.module')->getPath('icms_core_logic') . '/templates';
   $theme_registry['paragraphs_blokkli_redirect']['template'] = 'paragraphs-blokkli-redirect';
+}
+
+/**
+ * Points Gin's back link on media forms to the media overview.
+ *
+ * Gin links the canonical URL of the entity, which is the file for media
+ * (ICMS-641). Users without access to the overview go to the front page, as
+ * Gin does for entities without a page of their own.
+ */
+function _icms_core_logic_media_back_link(array &$variables): void {
+  if (!isset($variables['breadcrumb'][0]) || !\Drupal::routeMatch()->getParameter('media') instanceof MediaInterface) {
+    return;
+  }
+  $overview = Url::fromRoute('view.media.media_page_list');
+  $access = $overview->access(NULL, TRUE);
+  CacheableMetadata::createFromRenderArray($variables)
+    ->addCacheableDependency($access)
+    ->applyTo($variables);
+
+  $link = &$variables['breadcrumb'][0];
+  unset($link['attributes']['data']);
+  if ($access->isAllowed()) {
+    $link['text'] = t('Back to media overview');
+    unset($link['attributes']['title']);
+    $link['url'] = $overview;
+  }
+  else {
+    $link['url'] = Url::fromRoute('<front>');
+  }
 }
 
 /**
