@@ -22,6 +22,8 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\icms_core_logic\Action\ProtectedAddRoleUser;
 use Drupal\icms_core_logic\Action\ProtectedRemoveRoleUser;
+use Drupal\icms_core_logic\Linkit\BundleLimitNodeMatcher;
+use Drupal\linkit\Plugin\Linkit\Matcher\NodeMatcher;
 use Drupal\media\MediaInterface;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
@@ -213,6 +215,19 @@ function icms_core_logic_library_info_alter(array &$libraries, string $extension
   }
   $path = '/' . \Drupal::service('extension.list.module')->getPath('icms_core_logic') . '/js/paragraphs-blokkli-rich-text.js';
   $libraries['rich-text']['js'] = [$path => $libraries['rich-text']['js']['js/rich-text.js']];
+}
+
+/**
+ * Implements hook_linkit_matcher_alter().
+ *
+ * A node matcher that groups by content type applies its limit per type, so
+ * one type with many matches can't hide the others (ICMS-867). A class
+ * another module swapped in is kept.
+ */
+function icms_core_logic_linkit_matcher_alter(array &$definitions): void {
+  if (($definitions['entity:node']['class'] ?? NULL) === NodeMatcher::class) {
+    $definitions['entity:node']['class'] = BundleLimitNodeMatcher::class;
+  }
 }
 
 /**

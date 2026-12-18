@@ -3197,3 +3197,38 @@ function _icms_core_logic_media_edit_url_field(): array {
     'absolute' => FALSE,
   ];
 }
+
+/**
+ * Apply the link autocomplete limit per content type (ICMS-867).
+ *
+ * Update 9067 made the linkit profile "content" match every content type with
+ * one limit for all of them: on sites with many events, the events filled the
+ * 100 results and pages could no longer be found. Grouped by content type,
+ * every type gets its own limit (BundleLimitNodeMatcher). A node matcher the
+ * project changed (bundles, limit or grouping) is left alone.
+ */
+function icms_core_logic_update_108020() {
+  if (!\Drupal::moduleHandler()->moduleExists('linkit')) {
+    return (string) new TranslatableMarkup('Linkit is not installed; nothing to do.');
+  }
+  /** @var \Drupal\linkit\ProfileInterface|null $profile */
+  $profile = \Drupal::entityTypeManager()->getStorage('linkit_profile')->loadOverrideFree('content');
+  $matcher = $profile?->getMatcherByEntityType('node');
+  if (!$matcher) {
+    return (string) new TranslatableMarkup('The linkit profile "content" has no node matcher; nothing to do.');
+  }
+
+  $configuration = $matcher->getConfiguration();
+  $settings = $configuration['settings'] ?? [];
+  if (!empty($settings['group_by_bundle'])) {
+    return (string) new TranslatableMarkup('The linkit profile "content" already groups its content by type.');
+  }
+  if (array_filter($settings['bundles'] ?? []) || (int) ($settings['limit'] ?? 0) !== 100) {
+    return (string) new TranslatableMarkup('The node matcher of the linkit profile "content" was changed by the project and is left alone (see UPGRADE-1.8.md).');
+  }
+
+  $configuration['settings']['group_by_bundle'] = TRUE;
+  $profile->setMatcherConfig($matcher->getUuid(), $configuration);
+  $profile->save();
+  return (string) new TranslatableMarkup('The linkit profile "content" now groups its content by type, with the limit per type.');
+}

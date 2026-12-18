@@ -51,6 +51,13 @@ Assigning an admin role through the actions of the people view needs the permiss
 that role. The rule is in `ProtectedAccounts`. Code that changes an account has to check
 access itself: entity access (`update`, `delete`) or field access (`edit`) both apply it.
 
+## Link Autocomplete
+
+A Linkit content matcher with **Group by bundle** applies its limit per content type, not to
+all matches together, so a type with many entries (e.g. events) can't push the pages out of
+the results. The shipped `content` profile has it turned on. The matcher class is
+`Linkit\BundleLimitNodeMatcher`, swapped in by `icms_core_logic_linkit_matcher_alter()`.
+
 ## Hook Types
 
 ### Update Hooks
