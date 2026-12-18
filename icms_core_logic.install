@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\icms_core_logic\DefaultTexts;
 use Drupal\icms_core_logic\MetatagSchemaDefaults;
 use Drupal\language\Entity\ContentLanguageSettings;
 use Drupal\language\ConfigurableLanguageManagerInterface;
@@ -60,62 +61,18 @@ function icms_core_logic_import_translations(): void {
 /**
  * Imports the missing default texts from the package-local texts files.
  *
- * Imports texts/texts.yml, then every other texts/*.yml: a texts file is keyed
- * by text key, so a key used in two contexts needs a second file (ICMS-864).
- * Existing texts are left unchanged, so update hooks can call this to add new
- * entries without resetting what editors changed. Languages the site lacks or
- * has locked are skipped.
+ * Creates missing texts and translations and corrects untouched English
+ * fallbacks; what editors changed stays (see DefaultTexts). Update hooks call
+ * this to add new entries.
+ *
+ * @return array{created: int, translated: int, corrected: int, kept: int}|null
+ *   The import statistics, or NULL when nothing was imported.
  *
  * @throws \RuntimeException
  *   When the texts file is invalid or a text cannot be imported.
  */
-function icms_core_logic_import_default_texts(): void {
-  $module_handler = \Drupal::moduleHandler();
-
-  if (!$module_handler->moduleExists('texts') || !$module_handler->moduleExists('texts_sync')) {
-    \Drupal::logger('icms_core_logic')->notice('Skipped texts import during install because texts/texts_sync is not enabled.');
-    return;
-  }
-
-  $module_path = \Drupal::service('extension.list.module')->getPath('icms_core_logic');
-  $texts_dir = DRUPAL_ROOT . '/' . $module_path . '/texts';
-  $main_file = $texts_dir . '/texts.yml';
-
-  if (!is_readable($main_file)) {
-    \Drupal::logger('icms_core_logic')->warning('Skipped texts import during install because file was not found or not readable: @path', ['@path' => $main_file]);
-    return;
-  }
-  $texts_files = array_unique(array_merge([$main_file], glob($texts_dir . '/*.yml') ?: []));
-
-  /** @var \Drupal\texts_sync\TextsSyncService $texts_sync */
-  $texts_sync = \Drupal::service('texts_sync.service');
-  $logger = \Drupal::logger('icms_core_logic');
-  foreach ($texts_files as $texts_file) {
-    $data = Yaml::parseFile($texts_file);
-    if (!is_array($data) || empty($data)) {
-      throw new \RuntimeException(sprintf('The default texts file is empty or invalid: %s', $texts_file));
-    }
-
-    // Only missing texts are created: an existing text keeps the wording
-    // editors gave it, in every language.
-    $stats = $texts_sync->import($data, NULL, FALSE);
-
-    $logger->notice('Imported default texts from @file. Created: @created, kept existing: @skipped, failed: @failed.', [
-      '@file' => basename($texts_file),
-      '@created' => $stats['created'],
-      '@skipped' => $stats['skipped'],
-      '@failed' => $stats['failed'],
-    ]);
-    foreach ($stats['errors'] as $message) {
-      if (!str_contains($message, 'already exists')) {
-        $logger->warning($message);
-      }
-    }
-
-    if ($stats['failed'] > 0) {
-      throw new \RuntimeException(sprintf('Failed to import %d default texts from %s: %s', $stats['failed'], basename($texts_file), implode(' ', preg_grep('/^Failed to import/', $stats['errors']))));
-    }
-  }
+function icms_core_logic_import_default_texts(): ?array {
+  return \Drupal::classResolver(DefaultTexts::class)->import('icms_core_logic');
 }
 
 // =============================================================================
@@ -2035,9 +1992,7 @@ function icms_core_logic_update_9055() {
  * Import the Turnstile spam protection message.
  */
 function icms_core_logic_update_9056() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, such as the spam protection message. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -2511,9 +2466,7 @@ function icms_core_logic_update_9068() {
  * default language with its English fallback.
  */
 function icms_core_logic_update_9069() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, such as the anchor navigation texts. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -2524,9 +2477,7 @@ function icms_core_logic_update_9069() {
  * language with the English fallback.
  */
 function icms_core_logic_update_9070() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, such as the teaser link label. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -2595,9 +2546,7 @@ function icms_core_logic_update_108002() {
  * Import the download label of audio items in the Downloads layout.
  */
 function icms_core_logic_update_108003() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, such as the download label of audio items. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -2729,9 +2678,7 @@ function icms_core_logic_update_108005() {
  * Import the error page texts (ICMS-1046).
  */
 function icms_core_logic_update_108006() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, such as the error page texts. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -2799,9 +2746,7 @@ function icms_core_logic_update_108008() {
  * Import the search page title (LM-515).
  */
 function icms_core_logic_update_108012() {
-  icms_core_logic_import_default_texts();
-
-  return (string) new TranslatableMarkup('Imported the missing default texts, adding the search page title. Existing texts are unchanged.');
+  return DefaultTexts::summary('icms_core_logic', icms_core_logic_import_default_texts());
 }
 
 /**
@@ -3133,6 +3078,19 @@ function icms_core_logic_update_108018() {
   return $changed
     ? (string) new TranslatableMarkup('Linked the media names to the edit form in the views: @views.', ['@views' => implode(', ', $changed)])
     : (string) new TranslatableMarkup('No media listing with the shipped name column to change.');
+}
+
+/**
+ * Import the default texts on sites without texts_sync (ICMS-865).
+ *
+ * The earlier imports needed texts_sync, which sites from before it was part
+ * of the starterkit never enabled, and they did not add translations to texts
+ * the frontend had created in the default language with the English default.
+ * Completes the texts of core and every installed bundle in every language;
+ * translations editors changed stay as they are.
+ */
+function icms_core_logic_update_108019() {
+  return implode(' ', \Drupal::classResolver(DefaultTexts::class)->importAll());
 }
 
 /**

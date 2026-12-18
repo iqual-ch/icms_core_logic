@@ -7,6 +7,7 @@ namespace Drupal\Tests\icms_core_logic\Kernel;
 use Drupal\Core\Config\ConfigEvents;
 use Drupal\Core\Config\ConfigImporter;
 use Drupal\Core\Config\ConfigImporterEvent;
+use Drupal\icms_core_logic\DefaultTexts;
 use Drupal\icms_core_logic\EventSubscriber\DefaultTextsInstallSubscriber;
 use Drupal\KernelTests\Core\Entity\EntityKernelTestBase;
 use Drupal\language\Entity\ConfigurableLanguage;
@@ -96,7 +97,7 @@ class DefaultTextsInstallSubscriberTest extends EntityKernelTestBase {
   protected function dispatchImport(bool $unprocessed_changes): void {
     $importer = $this->createMock(ConfigImporter::class);
     $importer->method('hasUnprocessedConfigurationChanges')->willReturn($unprocessed_changes);
-    $subscriber = new DefaultTextsInstallSubscriber($this->container->get('module_handler'));
+    $subscriber = new DefaultTextsInstallSubscriber($this->container->get('class_resolver')->getInstanceFromDefinition(DefaultTexts::class));
     $this->assertSame([['onConfigImport', -100]], $subscriber::getSubscribedEvents()[ConfigEvents::IMPORT]);
     $subscriber->onConfigImport(new ConfigImporterEvent($importer));
   }

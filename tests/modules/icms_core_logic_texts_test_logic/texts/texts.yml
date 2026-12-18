@@ -1,0 +1,5 @@
+example:
+  context: texts_test
+  default:
+    en: Example
+    de: Beispiel

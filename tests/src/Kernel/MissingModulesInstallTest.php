@@ -39,13 +39,12 @@ class MissingModulesInstallTest extends KernelTestBase {
   }
 
   /**
-   * Without texts and texts_sync, the default texts import does nothing.
+   * Without the texts module, the import does nothing and says so.
    */
   public function testDefaultTextsImportSkipsWithoutTheModules(): void {
     $this->assertFalse($this->container->get('module_handler')->moduleExists('texts'), 'Precondition: the texts module is not installed.');
-    // Without the guard the import would ask for the texts_sync service and
-    // throw: returning is the check.
-    icms_core_logic_import_default_texts();
+    $this->assertNull(icms_core_logic_import_default_texts());
+    $this->assertSame('Did not import the default texts of icms_core_logic, see the log.', icms_core_logic_update_9056(), 'The update does not report an import.');
   }
 
 }
