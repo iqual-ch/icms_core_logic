@@ -5,19 +5,28 @@
  * Runtime hooks and callbacks for ICMS core.
  */
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\Entity\ContentEntityInterface;
 use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\FieldableEntityInterface;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteObjectInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
+use Drupal\icms_core_logic\Action\ProtectedAddRoleUser;
+use Drupal\icms_core_logic\Action\ProtectedRemoveRoleUser;
 use Drupal\media\MediaInterface;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
+use Drupal\role_delegation\Plugin\Action\RoleDelegationAddRoleUser;
+use Drupal\role_delegation\Plugin\Action\RoleDelegationRemoveRoleUser;
 use Drupal\user\UserInterface;
 use Drupal\workflows\WorkflowInterface;
 
@@ -464,4 +473,58 @@ function _icms_core_logic_scheduler_workflow(EntityInterface $entity): ?Workflow
     return NULL;
   }
   return \Drupal::service('content_moderation.moderation_information')->getWorkflowForEntity($entity);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for user entities.
+ *
+ * Only site administrators may edit, block, cancel or delete the account of a
+ * site administrator (see ProtectedAccounts).
+ */
+function icms_core_logic_user_access(UserInterface $entity, string $operation, AccountInterface $account): AccessResultInterface {
+  if (!in_array($operation, ['update', 'delete'], TRUE)) {
+    return AccessResult::neutral();
+  }
+  return \Drupal::service('icms_core_logic.protected_accounts')->checkChange($entity, $account);
+}
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * Same as the account itself, for code that only checks the field it changes,
+ * like the userPasswordChange mutation of graphql_core_schema.
+ */
+function icms_core_logic_entity_field_access(string $operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL): AccessResultInterface {
+  if ($operation !== 'edit' || $field_definition->getTargetEntityTypeId() !== 'user') {
+    return AccessResult::neutral();
+  }
+  $user = $items?->getEntity();
+  if (!$user instanceof UserInterface || $user->isNew()) {
+    return AccessResult::neutral();
+  }
+  return \Drupal::service('icms_core_logic.protected_accounts')->checkChange($user, $account);
+}
+
+/**
+ * Implements hook_masquerade_access().
+ *
+ * Masquerading as a site administrator would give access to the account.
+ */
+function icms_core_logic_masquerade_access(AccountInterface $user, UserInterface $target_account): ?bool {
+  return \Drupal::service('icms_core_logic.protected_accounts')->checkChange($target_account, $user)->isForbidden() ? FALSE : NULL;
+}
+
+/**
+ * Implements hook_action_info_alter().
+ *
+ * The actions of role_delegation don't depend on access to the account.
+ */
+function icms_core_logic_action_info_alter(array &$definitions): void {
+  $classes = [
+    RoleDelegationAddRoleUser::class => ProtectedAddRoleUser::class,
+    RoleDelegationRemoveRoleUser::class => ProtectedRemoveRoleUser::class,
+  ];
+  foreach ($definitions as &$definition) {
+    $definition['class'] = $classes[$definition['class']] ?? $definition['class'];
+  }
 }

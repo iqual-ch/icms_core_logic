@@ -42,3 +42,15 @@ services:
   icms_core_logic.update_config_installer:
     class: Drupal\icms_core_logic\UpdateConfigInstaller
     arguments: ['@module_installer', '@module_handler', '@extension.list.module', '@config.installer', '@config.manager', '@entity_type.manager', '@config.storage', '@config.storage.sync', '@config.import_transformer', '@Drupal\Core\Config\ConfigImporterFactory', '@logger.factory', '@lock.persistent', '@event_dispatcher', '@config.typed']
+  icms_core_logic.protected_accounts:
+    class: Drupal\icms_core_logic\ProtectedAccounts
+    arguments: ['@entity_type.manager']
+  icms_core_logic.protected_account_access_check:
+    class: Drupal\icms_core_logic\Access\ProtectedAccountAccessCheck
+    arguments: ['@icms_core_logic.protected_accounts']
+    tags:
+      - { name: access_check, applies_to: _icms_protected_account }
+  icms_core_logic.route_subscriber:
+    class: Drupal\icms_core_logic\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

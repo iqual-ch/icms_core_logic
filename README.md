@@ -42,6 +42,15 @@ After generation, enable the module:
 ddev drush en icms_project_translations
 ```
 
+## Protected Accounts
+
+User 1 and every account with an admin role (`is_admin`) can only be edited, blocked,
+cancelled, deleted, given or stripped of roles, or masqueraded as by another such account.
+`administer users`, which the client admin role has, is not enough; viewing is unaffected.
+Assigning an admin role through the actions of the people view needs the permission to assign
+that role. The rule is in `ProtectedAccounts`. Code that changes an account has to check
+access itself: entity access (`update`, `delete`) or field access (`edit`) both apply it.
+
 ## Hook Types
 
 ### Update Hooks
